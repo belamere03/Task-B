@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Task Manager - Phase II</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>
+                    <i class="fas fa-tasks"></i> 
+                    Task Manager
+                    <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                </h1>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-filter="all">
+                        <i class="fas fa-list"></i> All Tasks <span class="count" id="count-all">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="todo">
+                        <i class="fas fa-circle"></i> To-Do <span class="count" id="count-todo">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="in-progress">
+                        <i class="fas fa-spinner"></i> In Progress <span class="count" id="count-progress">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="done">
+                        <i class="fas fa-check-circle"></i> Done <span class="count" id="count-done">0</span>
+                    </a></li>
+                </ul>
+                
+                <div class="sidebar-divider"></div>
+                
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="#" class="nav-link" data-filter="work">
+                        <i class="fas fa-briefcase"></i> Work <span class="count" id="count-work">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="personal">
+                        <i class="fas fa-user"></i> Personal <span class="count" id="count-personal">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="shopping">
+                        <i class="fas fa-shopping-cart"></i> Shopping <span class="count" id="count-shopping">0</span>
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-filter="health">
+                        <i class="fas fa-heart"></i> Health <span class="count" id="count-health">0</span>
+                    </a></li>
+                </ul>
+                
+                <div class="sidebar-divider"></div>
+                
+                <div class="sidebar-actions">
+                    <button class="sidebar-btn" id="settingsBtn" title="Settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                    <button class="sidebar-btn" id="demoDataBtn" title="Load Demo Data">
+                        <i class="fas fa-database"></i> Demo Data
+                    </button>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="currentView">All Tasks</h2>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search tasks and subtasks...">
+                    </div>
+                    <div class="sort-dropdown">
+                        <select id="sortTasks">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="priority-desc">High Priority First</option>
+                            <option value="priority-asc">Low Priority First</option>
+                            <option value="due-date">Due Date</option>
+                            <option value="alphabetical">A-Z</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+            </header>
+
+            <!-- Task List -->
+            <div class="task-container">
+                <div class="task-list" id="taskList">
+                    <!-- Tasks will be dynamically inserted here -->
+                </div>
+                
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>No tasks found</h3>
+                    <p>Start by creating your first task or load demo data to explore new features!</p>
+                    <div class="empty-actions">
+                        <button class="btn btn-primary" onclick="openTaskModal()">
+                            <i class="fas fa-plus"></i> Create Task
+                        </button>
+                        <button class="btn btn-secondary" id="loadDemoBtn" onclick="taskManager.loadDemoData()">
+                            <i class="fas fa-database"></i> Load Demo Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Enhanced Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Task</h3>
+                <button class="modal-close" onclick="closeTaskModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="modal-body" id="taskForm">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h4><i class="fas fa-info-circle"></i> Basic Information</h4>
+                    
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title *</label>
+                        <input type="text" id="taskTitle" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskCategory">Category</label>
+                            <select id="taskCategory">
+                                <option value="personal">Personal</option>
+                                <option value="work">Work</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="health">Health</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date</label>
+                            <input type="date" id="taskDueDate">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskStatus">Status</label>
+                            <select id="taskStatus">
+                                <option value="todo" selected>To-Do</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="done">Done</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subtasks Section -->
+                <div class="form-section">
+                    <h4><i class="fas fa-list-ul"></i> Subtasks & Checklist</h4>
+                    
+                    <div class="subtasks-container">
+                        <div id="subtasksList" class="subtasks-list">
+                            <!-- Subtasks will be added here dynamically -->
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-add-subtask" onclick="taskManager.addSubtask()">
+                            <i class="fas fa-plus"></i> Add Subtask
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="form-section">
+                    <h4><i class="fas fa-cogs"></i> Advanced Options</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskRecurrence">Recurrence</label>
+                            <select id="taskRecurrence" onchange="taskManager.toggleRecurrenceOptions()">
+                                <option value="none">No Recurrence</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskReminder">Reminder</label>
+                            <select id="taskReminder">
+                                <option value="none">No Reminder</option>
+                                <option value="15min">15 minutes before</option>
+                                <option value="1hour">1 hour before</option>
+                                <option value="1day">1 day before</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options -->
+                    <div id="recurringSection" class="recurring-options" style="display: none;">
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="radio" name="editMode" id="editSeries" value="series" checked>
+                                <span class="checkmark"></span>
+                                Edit entire series
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="radio" name="editMode" id="editOccurrence" value="occurrence">
+                                <span class="checkmark"></span>
+                                Edit only this occurrence
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="modal-close" onclick="closeSettingsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="modal-body" id="settingsForm">
+                <div class="form-section">
+                    <h4><i class="fas fa-bell"></i> Notifications</h4>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="soundNotifications">
+                            <span class="checkmark"></span>
+                            Enable sound notifications
+                        </label>
+                        <small class="form-help">Play a sound when reminders are triggered</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="notificationBadge">
+                            <span class="checkmark"></span>
+                            Show notification badge
+                        </label>
+                        <small class="form-help">Display badge with count of due/overdue tasks</small>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4><i class="fas fa-tasks"></i> Task Behavior</h4>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="autoCompleteParent">
+                            <span class="checkmark"></span>
+                            Auto-complete parent task
+                        </label>
+                        <small class="form-help">Automatically mark parent task as done when all subtasks are completed</small>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
